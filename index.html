@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Finansal Yönetim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #faf9f7;
+  --cream-dark: #f0ede7;
+  --cream-border: #e5e0d8;
+  --dark: #1C1C1C;
+  --dark-soft: #3a3a3a;
+  --text-muted: #7a7267;
+  --accent: #6b5e4e;
+  --accent-light: #c9b99a;
+  --red: #c0392b;
+  --red-light: #fdf0ee;
+  --green: #2d6a4f;
+  --green-light: #edf7f2;
+  --orange: #d4691e;
+  --orange-light: #fef3ec;
+  --blue: #2c5282;
+  --blue-light: #ebf2fa;
+  --font-serif: 'Noto Serif', serif;
+  --font-sans: 'Manrope', sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 2px 12px rgba(28,28,28,0.08);
+  --shadow-lg: 0 4px 24px rgba(28,28,28,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: var(--cream); color: var(--dark); font-family: var(--font-sans); font-size: 15px; min-height: 100vh; padding-bottom: 80px; }
+
+/* NAV */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--cream-border); display: flex; z-index: 100; box-shadow: 0 -2px 12px rgba(0,0,0,0.06); }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 4px 12px; gap: 4px; background: none; border: none; cursor: pointer; color: var(--text-muted); font-family: var(--font-sans); font-size: 10px; font-weight: 500; transition: color 0.2s; }
+.nav-btn.active { color: var(--accent); }
+.nav-icon { font-size: 20px; line-height: 1; }
+
+/* PAGES */
+.page { display: none; padding: 0 0 16px; }
+.page.active { display: block; }
+
+/* HEADER */
+.page-header { background: white; padding: 20px 16px 16px; border-bottom: 1px solid var(--cream-border); margin-bottom: 16px; }
+.page-title { font-family: var(--font-serif); font-size: 22px; font-weight: 600; color: var(--dark); }
+.page-sub { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+/* CARDS */
+.card { background: white; border-radius: var(--radius); border: 1px solid var(--cream-border); margin: 0 16px 12px; overflow: hidden; box-shadow: var(--shadow); }
+.card-header { padding: 14px 16px; border-bottom: 1px solid var(--cream-border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-weight: 600; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+.card-body { padding: 16px; }
+
+/* SUMMARY CARDS */
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; margin-bottom: 12px; }
+.sum-card { background: white; border-radius: var(--radius); border: 1px solid var(--cream-border); padding: 14px; box-shadow: var(--shadow); }
+.sum-label { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-bottom: 6px; }
+.sum-value { font-family: var(--font-serif); font-size: 20px; font-weight: 600; line-height: 1; }
+.sum-value.red { color: var(--red); }
+.sum-value.green { color: var(--green); }
+.sum-value.orange { color: var(--orange); }
+.sum-value.blue { color: var(--blue); }
+
+/* LIST ITEMS */
+.list-item { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--cream-border); }
+.list-item:last-child { border-bottom: none; }
+.item-left { display: flex; align-items: center; gap: 10px; }
+.item-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.item-name { font-weight: 600; font-size: 14px; }
+.item-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.item-right { text-align: right; }
+.item-amount { font-family: var(--font-serif); font-weight: 600; font-size: 16px; }
+.item-amount.red { color: var(--red); }
+.item-amount.green { color: var(--green); }
+.item-amount.orange { color: var(--orange); }
+.item-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* BADGES */
+.badge { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-red { background: var(--red-light); color: var(--red); }
+.badge-green { background: var(--green-light); color: var(--green); }
+.badge-orange { background: var(--orange-light); color: var(--orange); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 12px 20px; border-radius: var(--radius-sm); font-family: var(--font-sans); font-weight: 600; font-size: 14px; border: none; cursor: pointer; transition: all 0.2s; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:active { background: var(--dark); }
+.btn-outline { background: white; color: var(--accent); border: 1.5px solid var(--accent); }
+.btn-outline:active { background: var(--cream-dark); }
+.btn-danger { background: var(--red-light); color: var(--red); }
+.btn-full { width: 100%; }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+
+/* ADD BTN */
+.fab { position: fixed; bottom: 88px; right: 16px; width: 52px; height: 52px; border-radius: 50%; background: var(--accent); color: white; border: none; font-size: 24px; cursor: pointer; box-shadow: var(--shadow-lg); display: flex; align-items: center; justify-content: center; z-index: 99; transition: transform 0.2s; }
+.fab:active { transform: scale(0.92); }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--cream); border-radius: 20px 20px 0 0; width: 100%; max-height: 90vh; overflow-y: auto; padding: 24px 20px 40px; }
+.modal-handle { width: 40px; height: 4px; background: var(--cream-border); border-radius: 2px; margin: 0 auto 20px; }
+.modal-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin-bottom: 20px; }
+
+/* FORM */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.form-input { width: 100%; padding: 12px 14px; background: white; border: 1.5px solid var(--cream-border); border-radius: var(--radius-sm); font-family: var(--font-sans); font-size: 15px; color: var(--dark); outline: none; transition: border-color 0.2s; }
+.form-input:focus { border-color: var(--accent); }
+.form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7267' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-actions { display: flex; gap: 10px; margin-top: 24px; }
+.form-actions .btn { flex: 1; }
+
+/* AI PANEL */
+.ai-panel { background: linear-gradient(135deg, #1C1C1C, #3a3a3a); border-radius: var(--radius); margin: 0 16px 12px; padding: 16px; color: white; }
+.ai-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ai-icon { width: 32px; height: 32px; background: var(--accent-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.ai-title { font-family: var(--font-serif); font-size: 16px; font-weight: 600; }
+.ai-sub { font-size: 11px; color: rgba(255,255,255,0.6); }
+.ai-content { font-size: 14px; line-height: 1.7; color: rgba(255,255,255,0.9); }
+.ai-loading { display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.6); }
+.ai-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-light); animation: pulse 1.2s ease-in-out infinite; }
+.ai-dot:nth-child(2) { animation-delay: 0.2s; }
+.ai-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+.ai-refresh { background: none; border: 1px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); border-radius: 6px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-family: var(--font-sans); margin-top: 12px; }
+
+/* HARCAMA FILTERS */
+.filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; scrollbar-width: none; }
+.filter-row::-webkit-scrollbar { display: none; }
+.filter-chip { padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; white-space: nowrap; border: 1.5px solid var(--cream-border); background: white; color: var(--text-muted); cursor: pointer; }
+.filter-chip.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+/* PROGRESS BAR */
+.progress-wrap { margin-top: 10px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 5px; }
+.progress-bar { height: 6px; background: var(--cream-dark); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+.progress-fill.red { background: var(--red); }
+.progress-fill.orange { background: var(--orange); }
+.progress-fill.green { background: var(--green); }
+
+/* SECTION DIVIDER */
+.section-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; padding: 0 16px; margin-bottom: 8px; }
+
+/* DELETE BTN inline */
+.delete-btn { background: none; border: none; color: var(--cream-border); font-size: 18px; cursor: pointer; padding: 4px; line-height: 1; transition: color 0.2s; }
+.delete-btn:hover { color: var(--red); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; }
+
+/* TOAST */
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--dark); color: white; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; z-index: 999; opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap; }
+.toast.show { opacity: 1; }
+
+/* FAIZ TAG */
+.faiz-tag { font-size: 11px; color: var(--orange); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- PAGES -->
+<div id="page-dashboard" class="page active">
+  <div class="page-header">
+    <div class="page-title">💰 Finansal Tablo</div>
+    <div class="page-sub" id="dash-date"></div>
+  </div>
+  <div class="summary-grid" id="dash-summary"></div>
+  <div id="ai-panel-container"></div>
+  <div class="section-label">YAKLAŞAN ÖDEMELER</div>
+  <div class="card" id="upcoming-payments"><div class="card-body"><div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">Veri eklendikçe burada görünür</div></div></div></div>
+</div>
+
+<div id="page-kartlar" class="page">
+  <div class="page-header">
+    <div class="page-title">💳 Kredi Kartları</div>
+    <div class="page-sub">Borç takibi ve ödeme planı</div>
+  </div>
+  <div id="kartlar-list"></div>
+  <button class="fab" onclick="openModal('kart')">+</button>
+</div>
+
+<div id="page-krediler" class="page">
+  <div class="page-header">
+    <div class="page-title">🏦 Krediler & Eksi Hesaplar</div>
+    <div class="page-sub">Borç ve faiz takibi</div>
+  </div>
+  <div class="section-label">KREDİLER</div>
+  <div id="krediler-list"></div>
+  <div class="section-label" style="margin-top:8px">EKSİ HESAPLAR</div>
+  <div id="eksi-list"></div>
+  <button class="fab" onclick="openModal('borc')">+</button>
+</div>
+
+<div id="page-harcamalar" class="page">
+  <div class="page-header">
+    <div class="page-title">📊 Harcamalar</div>
+    <div class="page-sub" id="harcama-period-label">Bu ay</div>
+  </div>
+  <div class="filter-row" id="harcama-filters"></div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Bu Ay Özeti</span>
+      <span id="harcama-toplam" class="item-amount red"></span>
+    </div>
+    <div id="harcama-by-cat"></div>
+  </div>
+  <div class="section-label">HARCAMA LİSTESİ</div>
+  <div id="harcamalar-list"></div>
+  <button class="fab" onclick="openModal('harcama')">+</button>
+</div>
+
+<div id="page-gelir" class="page">
+  <div class="page-header">
+    <div class="page-title">💵 Gelir & Sabit Giderler</div>
+    <div class="page-sub">Maaş, kira, faturalar</div>
+  </div>
+  <div class="section-label">GELİRLER</div>
+  <div id="gelirler-list"></div>
+  <div class="section-label" style="margin-top:8px">SABİT GİDERLER</div>
+  <div id="giderler-list"></div>
+  <button class="fab" onclick="openModal('gelir-gider')">+</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="navTo('dashboard',this)"><span class="nav-icon">🏠</span>Özet</button>
+  <button class="nav-btn" onclick="navTo('kartlar',this)"><span class="nav-icon">💳</span>Kartlar</button>
+  <button class="nav-btn" onclick="navTo('krediler',this)"><span class="nav-icon">🏦</span>Borçlar</button>
+  <button class="nav-btn" onclick="navTo('harcamalar',this)"><span class="nav-icon">📊</span>Harcama</button>
+  <button class="nav-btn" onclick="navTo('gelir',this)"><span class="nav-icon">💵</span>Gelir</button>
+</nav>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-kart">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-kart-title">Kredi Kartı Ekle</div>
+    <input type="hidden" id="kart-edit-id">
+    <div class="form-group">
+      <label class="form-label">Kart Adı / Banka</label>
+      <input class="form-input" id="kart-ad" placeholder="örn: Garanti Bonus">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Güncel Borç (₺)</label>
+        <input class="form-input" id="kart-borc" type="number" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Limit (₺)</label>
+        <input class="form-input" id="kart-limit" type="number" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Hesap Kesim (Gün)</label>
+        <input class="form-input" id="kart-kesim" type="number" min="1" max="31" placeholder="1-31">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Son Ödeme (Gün)</label>
+        <input class="form-input" id="kart-odeme" type="number" min="1" max="31" placeholder="1-31">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Asgari Ödeme (₺)</label>
+        <input class="form-input" id="kart-asgari" type="number" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Son Yapılan Ödeme (₺)</label>
+        <input class="form-input" id="kart-yapilan" type="number" placeholder="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Aylık Faiz Oranı (%)</label>
+      <input class="form-input" id="kart-faiz" type="number" step="0.01" placeholder="örn: 4.5">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('kart')">İptal</button>
+      <button class="btn btn-primary" onclick="saveKart()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-borc">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-borc-title">Borç Ekle</div>
+    <input type="hidden" id="borc-edit-id">
+    <div class="form-group">
+      <label class="form-label">Tür</label>
+      <select class="form-input form-select" id="borc-tur" onchange="updateBorcForm()">
+        <option value="kredi">Kredi</option>
+        <option value="eksi">Eksi Hesap</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Banka / Kurum</label>
+      <input class="form-input" id="borc-ad" placeholder="örn: Ziraat Bankası">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Güncel Bakiye (₺)</label>
+        <input class="form-input" id="borc-bakiye" type="number" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Aylık Faiz (%)</label>
+        <input class="form-input" id="borc-faiz" type="number" step="0.01" placeholder="0">
+      </div>
+    </div>
+    <div id="kredi-extra">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Aylık Taksit (₺)</label>
+          <input class="form-input" id="borc-taksit" type="number" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kalan Taksit</label>
+          <input class="form-input" id="borc-kalan-taksit" type="number" placeholder="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Taksit Ödeme Günü</label>
+        <input class="form-input" id="borc-gun" type="number" min="1" max="31" placeholder="1-31">
+      </div>
+    </div>
+    <div id="eksi-extra" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Limit (₺)</label>
+        <input class="form-input" id="borc-limit" type="number" placeholder="0">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('borc')">İptal</button>
+      <button class="btn btn-primary" onclick="saveBorc()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-harcama">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Harcama Ekle</div>
+    <div class="form-group">
+      <label class="form-label">Tutar (₺)</label>
+      <input class="form-input" id="h-tutar" type="number" placeholder="0" style="font-size:22px;font-weight:700;">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Açıklama</label>
+      <input class="form-input" id="h-aciklama" placeholder="örn: Market alışverişi">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select class="form-input form-select" id="h-kategori">
+          <option value="market">🛒 Market</option>
+          <option value="yemek">🍽️ Yemek</option>
+          <option value="ulasim">🚌 Ulaşım</option>
+          <option value="fatura">📄 Fatura</option>
+          <option value="kira">🏠 Kira</option>
+          <option value="saglik">🏥 Sağlık</option>
+          <option value="giyim">👕 Giyim</option>
+          <option value="eglence">🎬 Eğlence</option>
+          <option value="diger">📦 Diğer</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ödeme</label>
+        <select class="form-input form-select" id="h-odeme">
+          <option value="nakit">💵 Nakit</option>
+          <option value="kart1">💳 Kart 1</option>
+          <option value="kart2">💳 Kart 2</option>
+          <option value="havale">🏦 Havale</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tarih</label>
+      <input class="form-input" id="h-tarih" type="date">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('harcama')">İptal</button>
+      <button class="btn btn-primary" onclick="saveHarcama()">Ekle</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-gelir-gider">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Ekle</div>
+    <div class="form-group">
+      <label class="form-label">Tür</label>
+      <select class="form-input form-select" id="gg-tur">
+        <option value="gelir">💵 Gelir (Maaş, vb.)</option>
+        <option value="gider">📄 Sabit Gider (Kira, Fatura)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Açıklama</label>
+      <input class="form-input" id="gg-ad" placeholder="örn: Maaş / Kira / Elektrik">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tutar (₺)</label>
+        <input class="form-input" id="gg-tutar" type="number" placeholder="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ödeme Günü</label>
+        <input class="form-input" id="gg-gun" type="number" min="1" max="31" placeholder="1-31">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tekrar</label>
+      <select class="form-input form-select" id="gg-tekrar">
+        <option value="aylik">Aylık</option>
+        <option value="tek">Tek Seferlik</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-outline" onclick="closeModal('gelir-gider')">İptal</button>
+      <button class="btn btn-primary" onclick="saveGelirGider()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ==================== DATA ====================
+function getData(key, def) {
+  try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; }
+}
+function setData(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+var kartlar = getData('fin_kartlar', []);
+var borclar = getData('fin_borclar', []);
+var harcamalar = getData('fin_harcamalar', []);
+var gelirGiderler = getData('fin_gelir_gider', []);
+
+function save() {
+  setData('fin_kartlar', kartlar);
+  setData('fin_borclar', borclar);
+  setData('fin_harcamalar', harcamalar);
+  setData('fin_gelir_gider', gelirGiderler);
+}
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ==================== FORMAT ====================
+function fmt(n) {
+  if (!n && n !== 0) return '₺0';
+  return '₺' + Number(n).toLocaleString('tr-TR', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+}
+
+// ==================== NAV ====================
+function navTo(page, btn) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+  renderPage(page);
+}
+
+function renderPage(page) {
+  if (page === 'dashboard') renderDashboard();
+  if (page === 'kartlar') renderKartlar();
+  if (page === 'krediler') renderKrediler();
+  if (page === 'harcamalar') renderHarcamalar();
+  if (page === 'gelir') renderGelirGider();
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  var now = new Date();
+  document.getElementById('dash-date').textContent = now.toLocaleDateString('tr-TR', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  var toplamKartBorc = kartlar.reduce(function(s,k){return s+(+k.borc||0);},0);
+  var toplamKrediBorc = borclar.filter(function(b){return b.tur==='kredi';}).reduce(function(s,b){return s+(+b.bakiye||0);},0);
+  var toplamEksi = borclar.filter(function(b){return b.tur==='eksi';}).reduce(function(s,b){return s+(+b.bakiye||0);},0);
+  var toplamGelir = gelirGiderler.filter(function(g){return g.tur==='gelir';}).reduce(function(s,g){return s+(+g.tutar||0);},0);
+  var toplamGider = gelirGiderler.filter(function(g){return g.tur==='gider';}).reduce(function(s,g){return s+(+g.tutar||0);},0);
+  var netAylik = toplamGelir - toplamGider;
+  var toplamBorc = toplamKartBorc + toplamKrediBorc + toplamEksi;
+
+  var sumEl = document.getElementById('dash-summary');
+  sumEl.innerHTML = '<div class="sum-card"><div class="sum-label">Toplam Borç</div><div class="sum-value red">' + fmt(toplamBorc) + '</div></div>' +
+    '<div class="sum-card"><div class="sum-label">Net Aylık</div><div class="sum-value ' + (netAylik>=0?'green':'red') + '">' + fmt(netAylik) + '</div></div>' +
+    '<div class="sum-card"><div class="sum-label">Kart Borcu</div><div class="sum-value orange">' + fmt(toplamKartBorc) + '</div></div>' +
+    '<div class="sum-card"><div class="sum-label">Aylık Gelir</div><div class="sum-value green">' + fmt(toplamGelir) + '</div></div>';
+
+  renderUpcoming(now);
+  renderAI();
+}
+
+function renderUpcoming(now) {
+  var day = now.getDate();
+  var items = [];
+
+  kartlar.forEach(function(k) {
+    var daysLeft = k.odeme - day;
+    if (daysLeft < 0) daysLeft += 30;
+    if (daysLeft <= 10) {
+      items.push({label: k.ad, sub: 'Son ödeme günü: ' + k.odeme, amount: k.asgari||k.borc, type:'kart', days:daysLeft});
+    }
+  });
+
+  borclar.filter(function(b){return b.tur==='kredi'&&b.gun;}).forEach(function(b) {
+    var daysLeft = b.gun - day;
+    if (daysLeft < 0) daysLeft += 30;
+    if (daysLeft <= 10) {
+      items.push({label: b.ad, sub: 'Kredi taksit günü: ' + b.gun, amount: b.taksit, type:'kredi', days:daysLeft});
+    }
+  });
+
+  gelirGiderler.filter(function(g){return g.tur==='gider'&&g.gun;}).forEach(function(g) {
+    var daysLeft = g.gun - day;
+    if (daysLeft < 0) daysLeft += 30;
+    if (daysLeft <= 7) {
+      items.push({label: g.ad, sub: 'Sabit gider günü: ' + g.gun, amount: g.tutar, type:'gider', days:daysLeft});
+    }
+  });
+
+  items.sort(function(a,b){return a.days-b.days;});
+
+  var el = document.getElementById('upcoming-payments');
+  if (items.length === 0) {
+    el.innerHTML = '<div class="card-body"><div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">Yaklaşan ödeme yok</div></div></div>';
+    return;
+  }
+  var html = '';
+  items.forEach(function(item) {
+    var urgency = item.days <= 2 ? 'badge-red' : item.days <= 5 ? 'badge-orange' : 'badge-blue';
+    var urgencyLabel = item.days === 0 ? 'Bugün!' : item.days + ' gün';
+    html += '<div class="list-item"><div class="item-left"><div class="item-icon" style="background:var(--cream-dark);">' +
+      (item.type==='kart'?'💳':item.type==='kredi'?'🏦':'📄') + '</div><div><div class="item-name">' + item.label +
+      '</div><div class="item-sub">' + item.sub + '</div></div></div><div class="item-right"><div class="item-amount red">' +
+      fmt(item.amount) + '</div><span class="badge ' + urgency + '">' + urgencyLabel + '</span></div></div>';
+  });
+  el.innerHTML = html;
+}
+
+// ==================== AI ====================
+var aiLoading = false;
+var aiLastResult = '';
+
+function renderAI() {
+  var el = document.getElementById('ai-panel-container');
+  el.innerHTML = '<div class="ai-panel"><div class="ai-header"><div class="ai-icon">🤖</div><div><div class="ai-title">AI Finansal Danışman</div><div class="ai-sub">Kişisel öneri ve analiz</div></div></div>' +
+    '<div id="ai-content" class="ai-content">' +
+    (aiLastResult ? aiLastResult : '<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Analiz ediliyor...</span></div>') +
+    '</div><button class="ai-refresh" onclick="fetchAI()">🔄 Yenile</button></div>';
+  if (!aiLastResult && !aiLoading) fetchAI();
+}
+
+async function fetchAI() {
+  aiLoading = true;
+  var content = document.getElementById('ai-content');
+  if (content) content.innerHTML = '<div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Analiz ediliyor...</span></div>';
+
+  var now = new Date();
+  var day = now.getDate();
+
+  var prompt = 'Sen bir Türk finansal danışmanısın. Kullanıcının finansal durumunu analiz et ve kısa, net, pratik öneriler ver. SADECE önerilerini yaz, giriş cümlesi kullanma.\n\n' +
+    'BUGÜN: ' + now.toLocaleDateString('tr-TR') + ' (ayın ' + day + '. günü)\n\n' +
+    'KREDİ KARTLARI:\n' + (kartlar.length ? kartlar.map(function(k){ return '- ' + k.ad + ': Borç ' + fmt(k.borc) + ', Limit ' + fmt(k.limit) + ', Hesap kesim günü: ' + k.kesim + ', Son ödeme: ' + k.odeme + '. günü, Asgari: ' + fmt(k.asgari) + ', Faiz: %' + (k.faiz||'?') + '/ay'; }).join('\n') : 'Yok') + '\n\n' +
+    'KREDİLER:\n' + (borclar.filter(function(b){return b.tur==='kredi';}).length ? borclar.filter(function(b){return b.tur==='kredi';}).map(function(b){ return '- ' + b.ad + ': Kalan ' + fmt(b.bakiye) + ', Taksit ' + fmt(b.taksit) + ', ' + (b.kalanTaksit||'?') + ' taksit kaldı, Ödeme günü: ' + b.gun + ', Faiz: %' + (b.faiz||'?') + '/ay'; }).join('\n') : 'Yok') + '\n\n' +
+    'EKSİ HESAPLAR:\n' + (borclar.filter(function(b){return b.tur==='eksi';}).length ? borclar.filter(function(b){return b.tur==='eksi';}).map(function(b){ return '- ' + b.ad + ': ' + fmt(b.bakiye) + ' eksi, Limit ' + fmt(b.limit||0) + ', Faiz: %' + (b.faiz||'?') + '/ay'; }).join('\n') : 'Yok') + '\n\n' +
+    'AYLIK GELİR: ' + fmt(gelirGiderler.filter(function(g){return g.tur==='gelir';}).reduce(function(s,g){return s+(+g.tutar||0);},0)) + '\n' +
+    'SABİT GİDERLER: ' + fmt(gelirGiderler.filter(function(g){return g.tur==='gider';}).reduce(function(s,g){return s+(+g.tutar||0);},0)) + '\n\n' +
+    'Bu AYKİ HARCAMALAR (son 30 gün): ' + fmt(getThisMonthHarcama()) + '\n\n' +
+    'Lütfen şunları ver:\n' +
+    '1. 🎯 Bu hafta öncelikli yapılacaklar (hangi borç ödensin, hangi kart asgariyle geçiştirilsin)\n' +
+    '2. ⚠️ Risk uyarıları (kritik olan var mı)\n' +
+    '3. 💡 Akıllı öneri (faiz optimizasyonu, en pahalı borç hangisi)\n' +
+    'Cevabı kısa ve emoji kullanarak ver. Maksimum 200 kelime.';
+
+  try {
+    var res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    var data = await res.json();
+    var text = data.content && data.content[0] && data.content[0].text ? data.content[0].text : 'Veri giriniz.';
+    aiLastResult = text.replace(/\n/g, '<br>');
+    if (content) content.innerHTML = aiLastResult;
+  } catch(e) {
+    if (content) content.innerHTML = '⚠️ Bağlantı hatası. Veri girildikçe burada analiz görünür.';
+  }
+  aiLoading = false;
+}
+
+function getThisMonthHarcama() {
+  var now = new Date();
+  return harcamalar.filter(function(h) {
+    var d = new Date(h.tarih);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).reduce(function(s,h){return s+(+h.tutar||0);},0);
+}
+
+// ==================== KARTLAR ====================
+function renderKartlar() {
+  var el = document.getElementById('kartlar-list');
+  if (!kartlar.length) {
+    el.innerHTML = '<div class="card"><div class="card-body"><div class="empty-state"><div class="empty-icon">💳</div><div class="empty-text">Henüz kart eklenmedi<br>+ butonuna basın</div></div></div></div>';
+    return;
+  }
+  el.innerHTML = kartlar.map(function(k) {
+    var pct = k.limit ? Math.round(k.borc/k.limit*100) : 0;
+    var color = pct > 80 ? 'red' : pct > 50 ? 'orange' : 'green';
+    var nextDate = getNextDate(k.odeme);
+    return '<div class="card"><div class="card-header"><span class="card-title">💳 ' + k.ad + '</span><button class="delete-btn" onclick="deleteKart(\'' + k.id + '\')">✕</button></div><div class="card-body">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;">' +
+      '<div><div class="item-sub">Güncel Borç</div><div class="sum-value red">' + fmt(k.borc) + '</div></div>' +
+      '<div style="text-align:right"><div class="item-sub">Limit</div><div class="sum-value">' + fmt(k.limit) + '</div></div></div>' +
+      '<div class="progress-wrap"><div class="progress-label"><span>Kullanım %' + pct + '</span><span>' + fmt(k.borc) + ' / ' + fmt(k.limit) + '</span></div>' +
+      '<div class="progress-bar"><div class="progress-fill ' + color + '" style="width:' + Math.min(pct,100) + '%"></div></div></div>' +
+      '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">' +
+      '<span class="badge badge-blue">Kesim: Her ayın ' + k.kesim + '. günü</span>' +
+      '<span class="badge badge-orange">Son Ödeme: ' + nextDate + '</span>' +
+      '</div>' +
+      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">' +
+      '<span class="badge badge-red">Asgari: ' + fmt(k.asgari) + '</span>' +
+      (k.faiz ? '<span class="badge badge-orange">Faiz: %' + k.faiz + '/ay</span>' : '') +
+      '</div>' +
+      '<div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--cream-border);">' +
+      '<div class="item-sub" style="margin-bottom:6px;">Ödeme kaydet:</div>' +
+      '<div style="display:flex;gap:8px;">' +
+      '<input type="number" placeholder="Ödeme tutarı ₺" style="flex:1;padding:9px 12px;border:1.5px solid var(--cream-border);border-radius:8px;font-family:var(--font-sans);font-size:14px;" id="odeme-' + k.id + '">' +
+      '<button class="btn btn-primary btn-sm" onclick="kartOdeme(\'' + k.id + '\')">Öde</button></div>' +
+      (k.sonOdeme ? '<div class="item-sub" style="margin-top:6px;">Son ödeme: ' + fmt(k.sonOdeme) + '</div>' : '') +
+      '</div></div></div>';
+  }).join('');
+}
+
+function getNextDate(gun) {
+  var now = new Date();
+  var d = new Date(now.getFullYear(), now.getMonth(), gun);
+  if (d <= now) d.setMonth(d.getMonth()+1);
+  return d.toLocaleDateString('tr-TR', {day:'numeric',month:'short'});
+}
+
+function kartOdeme(id) {
+  var kart = kartlar.find(function(k){return k.id===id;});
+  var inp = document.getElementById('odeme-' + id);
+  var tutar = parseFloat(inp.value);
+  if (!tutar || tutar <= 0) { toast('Tutar giriniz'); return; }
+  kart.borc = Math.max(0, (kart.borc||0) - tutar);
+  kart.sonOdeme = tutar;
+  save();
+  renderKartlar();
+  aiLastResult = '';
+  toast('Ödeme kaydedildi! Yeni borç: ' + fmt(kart.borc));
+}
+
+function openModal(type) {
+  if (type === 'kart') {
+    document.getElementById('kart-edit-id').value = '';
+    document.getElementById('modal-kart-title').textContent = 'Kredi Kartı Ekle';
+    ['kart-ad','kart-borc','kart-limit','kart-kesim','kart-odeme','kart-asgari','kart-yapilan','kart-faiz'].forEach(function(id){ document.getElementById(id).value=''; });
+  }
+  document.getElementById('modal-' + type).classList.add('open');
+}
+
+function closeModal(type) {
+  document.getElementById('modal-' + type).classList.remove('open');
+}
+
+function saveKart() {
+  var ad = document.getElementById('kart-ad').value.trim();
+  if (!ad) { toast('Kart adı giriniz'); return; }
+  var editId = document.getElementById('kart-edit-id').value;
+  var obj = {
+    id: editId || uid(), ad: ad,
+    borc: parseFloat(document.getElementById('kart-borc').value)||0,
+    limit: parseFloat(document.getElementById('kart-limit').value)||0,
+    kesim: parseInt(document.getElementById('kart-kesim').value)||1,
+    odeme: parseInt(document.getElementById('kart-odeme').value)||10,
+    asgari: parseFloat(document.getElementById('kart-asgari').value)||0,
+    faiz: parseFloat(document.getElementById('kart-faiz').value)||0,
+  };
+  if (editId) {
+    var i = kartlar.findIndex(function(k){return k.id===editId;});
+    kartlar[i] = obj;
+  } else { kartlar.push(obj); }
+  save(); closeModal('kart'); renderKartlar(); aiLastResult=''; toast('Kart kaydedildi');
+}
+
+function deleteKart(id) {
+  if (!confirm('Bu kartı silmek istediğinize emin misiniz?')) return;
+  kartlar = kartlar.filter(function(k){return k.id!==id;});
+  save(); renderKartlar(); aiLastResult=''; toast('Silindi');
+}
+
+// ==================== KREDİLER & EKSİ ====================
+function updateBorcForm() {
+  var tur = document.getElementById('borc-tur').value;
+  document.getElementById('kredi-extra').style.display = tur==='kredi'?'':'none';
+  document.getElementById('eksi-extra').style.display = tur==='eksi'?'':'none';
+}
+
+function renderKrediler() {
+  var krediler = borclar.filter(function(b){return b.tur==='kredi';});
+  var eksi = borclar.filter(function(b){return b.tur==='eksi';});
+
+  var kEl = document.getElementById('krediler-list');
+  kEl.innerHTML = krediler.length ? krediler.map(function(b) {
+    return '<div class="card"><div class="card-header"><span class="card-title">🏦 ' + b.ad + '</span><button class="delete-btn" onclick="deleteBorc(\'' + b.id + '\')">✕</button></div><div class="card-body">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:10px;">' +
+      '<div><div class="item-sub">Kalan Borç</div><div class="sum-value red">' + fmt(b.bakiye) + '</div></div>' +
+      '<div style="text-align:right"><div class="item-sub">Aylık Taksit</div><div class="sum-value orange">' + fmt(b.taksit) + '</div></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+      (b.kalanTaksit ? '<span class="badge badge-blue">Kalan: ' + b.kalanTaksit + ' taksit</span>' : '') +
+      (b.gun ? '<span class="badge badge-orange">Ödeme günü: ' + b.gun + '</span>' : '') +
+      (b.faiz ? '<span class="badge badge-red">Faiz: %' + b.faiz + '/ay</span>' : '') +
+      '</div></div></div>';
+  }).join('') : '<div class="card"><div class="card-body"><div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-text">Kredi eklenmedi</div></div></div></div>';
+
+  var eEl = document.getElementById('eksi-list');
+  eEl.innerHTML = eksi.length ? eksi.map(function(b) {
+    var pct = b.limit ? Math.round(b.bakiye/b.limit*100) : 0;
+    var aylikFaiz = b.faiz ? (b.bakiye * b.faiz / 100).toFixed(0) : 0;
+    return '<div class="card"><div class="card-header"><span class="card-title">📉 ' + b.ad + '</span><button class="delete-btn" onclick="deleteBorc(\'' + b.id + '\')">✕</button></div><div class="card-body">' +
+      '<div style="display:flex;justify-content:space-between;margin-bottom:10px;">' +
+      '<div><div class="item-sub">Eksi Bakiye</div><div class="sum-value red">-' + fmt(b.bakiye) + '</div></div>' +
+      '<div style="text-align:right"><div class="item-sub">Limit</div><div class="sum-value">' + fmt(b.limit||0) + '</div></div></div>' +
+      (b.limit ? '<div class="progress-wrap"><div class="progress-label"><span>Kullanım %' + pct + '</span></div><div class="progress-bar"><div class="progress-fill red" style="width:' + Math.min(pct,100) + '%"></div></div></div>' : '') +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+      (b.faiz ? '<span class="badge badge-red">Faiz: %' + b.faiz + '/ay</span>' : '') +
+      (aylikFaiz ? '<span class="badge badge-orange">Aylık faiz yükü: ' + fmt(aylikFaiz) + '</span>' : '') +
+      '</div></div></div>';
+  }).join('') : '<div class="card"><div class="card-body"><div class="empty-state"><div class="empty-icon">📉</div><div class="empty-text">Eksi hesap eklenmedi</div></div></div></div>';
+}
+
+function saveBorc() {
+  var ad = document.getElementById('borc-ad').value.trim();
+  if (!ad) { toast('Banka adı giriniz'); return; }
+  var tur = document.getElementById('borc-tur').value;
+  var obj = {
+    id: uid(), ad: ad, tur: tur,
+    bakiye: parseFloat(document.getElementById('borc-bakiye').value)||0,
+    faiz: parseFloat(document.getElementById('borc-faiz').value)||0,
+  };
+  if (tur === 'kredi') {
+    obj.taksit = parseFloat(document.getElementById('borc-taksit').value)||0;
+    obj.kalanTaksit = parseInt(document.getElementById('borc-kalan-taksit').value)||0;
+    obj.gun = parseInt(document.getElementById('borc-gun').value)||0;
+  } else {
+    obj.limit = parseFloat(document.getElementById('borc-limit').value)||0;
+  }
+  borclar.push(obj);
+  save(); closeModal('borc'); renderKrediler(); aiLastResult=''; toast('Eklendi');
+}
+
+function deleteBorc(id) {
+  if (!confirm('Silmek istediğinize emin misiniz?')) return;
+  borclar = borclar.filter(function(b){return b.id!==id;});
+  save(); renderKrediler(); aiLastResult=''; toast('Silindi');
+}
+
+// ==================== HARCAMALAR ====================
+var harcamaFilter = 'hepsi';
+var katLabels = {market:'🛒 Market',yemek:'🍽️ Yemek',ulasim:'🚌 Ulaşım',fatura:'📄 Fatura',kira:'🏠 Kira',saglik:'🏥 Sağlık',giyim:'👕 Giyim',eglence:'🎬 Eğlence',diger:'📦 Diğer',nakit:'💵 Nakit',kart:'💳 Kart'};
+
+function renderHarcamalar() {
+  var now = new Date();
+  var thisMonth = harcamalar.filter(function(h){
+    var d = new Date(h.tarih);
+    return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();
+  });
+
+  // Filters
+  var filters = ['hepsi','market','yemek','ulasim','fatura','kira','nakit','kart1','kart2'];
+  var fEl = document.getElementById('harcama-filters');
+  fEl.innerHTML = filters.map(function(f){
+    var label = f==='hepsi'?'🔍 Hepsi':f==='kart1'?'💳 Kart 1':f==='kart2'?'💳 Kart 2':(katLabels[f]||f);
+    return '<div class="filter-chip ' + (harcamaFilter===f?'active':'') + '" onclick="setHFilter(\'' + f + '\')">' + label + '</div>';
+  }).join('');
+
+  // Summary by category
+  var catTotals = {};
+  thisMonth.forEach(function(h){
+    catTotals[h.kategori] = (catTotals[h.kategori]||0) + (+h.tutar||0);
+  });
+  var totalMonth = thisMonth.reduce(function(s,h){return s+(+h.tutar||0);},0);
+  document.getElementById('harcama-toplam').textContent = fmt(totalMonth);
+  var catEl = document.getElementById('harcama-by-cat');
+  catEl.innerHTML = Object.keys(catTotals).map(function(cat){
+    var pct = totalMonth ? Math.round(catTotals[cat]/totalMonth*100) : 0;
+    return '<div class="list-item"><div class="item-left"><span style="font-size:18px">' + (katLabels[cat]||cat).split(' ')[0] + '</span><div><div class="item-name">' + (katLabels[cat]||cat) + '</div><div class="progress-bar" style="width:80px;margin-top:4px"><div class="progress-fill orange" style="width:' + pct + '%"></div></div></div></div><div class="item-right"><div class="item-amount orange">' + fmt(catTotals[cat]) + '</div><div class="item-meta">%' + pct + '</div></div></div>';
+  }).join('') || '<div class="empty-state" style="padding:20px"><div class="empty-text">Bu ay harcama yok</div></div>';
+
+  // List
+  var filtered = harcamalar.filter(function(h){
+    if (harcamaFilter==='hepsi') return true;
+    if (harcamaFilter==='kart') return h.odeme==='kart1'||h.odeme==='kart2';
+    if (harcamaFilter==='nakit') return h.odeme==='nakit';
+    return h.kategori===harcamaFilter||h.odeme===harcamaFilter;
+  }).sort(function(a,b){return new Date(b.tarih)-new Date(a.tarih);});
+
+  var lEl = document.getElementById('harcamalar-list');
+  lEl.innerHTML = filtered.length ? '<div class="card">' + filtered.map(function(h){
+    var d = new Date(h.tarih);
+    return '<div class="list-item"><div class="item-left"><div class="item-icon" style="background:var(--cream-dark)">' + (katLabels[h.kategori]||'📦').split(' ')[0] + '</div><div><div class="item-name">' + h.aciklama + '</div><div class="item-sub">' + d.toLocaleDateString('tr-TR') + ' · ' + (h.odeme==='kart1'?'💳 Kart 1':h.odeme==='kart2'?'💳 Kart 2':h.odeme==='nakit'?'💵 Nakit':'🏦') + '</div></div></div><div class="item-right"><div class="item-amount red">-' + fmt(h.tutar) + '</div><button class="delete-btn" onclick="deleteHarcama(\'' + h.id + '\')">✕</button></div></div>';
+  }).join('') + '</div>' : '<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Harcama bulunamadı</div></div>';
+}
+
+function setHFilter(f) { harcamaFilter = f; renderHarcamalar(); }
+
+function saveHarcama() {
+  var tutar = parseFloat(document.getElementById('h-tutar').value);
+  var aciklama = document.getElementById('h-aciklama').value.trim();
+  if (!tutar || !aciklama) { toast('Tutar ve açıklama giriniz'); return; }
+  var obj = {
+    id: uid(), tutar: tutar, aciklama: aciklama,
+    kategori: document.getElementById('h-kategori').value,
+    odeme: document.getElementById('h-odeme').value,
+    tarih: document.getElementById('h-tarih').value || new Date().toISOString().split('T')[0]
+  };
+  // Kartı güncelle
+  if (obj.odeme === 'kart1' && kartlar[0]) { kartlar[0].borc = (kartlar[0].borc||0) + tutar; save(); }
+  if (obj.odeme === 'kart2' && kartlar[1]) { kartlar[1].borc = (kartlar[1].borc||0) + tutar; save(); }
+  harcamalar.push(obj);
+  save(); closeModal('harcama'); renderHarcamalar(); aiLastResult=''; toast('Harcama eklendi');
+}
+
+function deleteHarcama(id) {
+  harcamalar = harcamalar.filter(function(h){return h.id!==id;});
+  save(); renderHarcamalar(); toast('Silindi');
+}
+
+// ==================== GELİR GİDER ====================
+function renderGelirGider() {
+  var gelirler = gelirGiderler.filter(function(g){return g.tur==='gelir';});
+  var giderler = gelirGiderler.filter(function(g){return g.tur==='gider';});
+
+  var gEl = document.getElementById('gelirler-list');
+  var toplamGelir = gelirler.reduce(function(s,g){return s+(+g.tutar||0);},0);
+  gEl.innerHTML = '<div class="card">' + (gelirler.length ? gelirler.map(function(g){
+    return '<div class="list-item"><div class="item-left"><div class="item-icon" style="background:var(--green-light)">💵</div><div><div class="item-name">' + g.ad + '</div><div class="item-sub">' + (g.tekrar==='aylik'?'Aylık':'Tek seferlik') + (g.gun?' · Her ayın '+g.gun+'. günü':'') + '</div></div></div><div class="item-right"><div class="item-amount green">+' + fmt(g.tutar) + '</div><button class="delete-btn" onclick="deleteGG(\'' + g.id + '\')">✕</button></div></div>';
+  }).join('') : '<div class="empty-state" style="padding:20px"><div class="empty-text">Gelir eklenmedi</div></div>') +
+  '<div class="list-item" style="background:var(--green-light)"><div class="item-name" style="color:var(--green)">Toplam Gelir</div><div class="item-amount green">+' + fmt(toplamGelir) + '</div></div></div>';
+
+  var dEl = document.getElementById('giderler-list');
+  var toplamGider = giderler.reduce(function(s,g){return s+(+g.tutar||0);},0);
+  dEl.innerHTML = '<div class="card">' + (giderler.length ? giderler.map(function(g){
+    return '<div class="list-item"><div class="item-left"><div class="item-icon" style="background:var(--red-light)">📄</div><div><div class="item-name">' + g.ad + '</div><div class="item-sub">' + (g.tekrar==='aylik'?'Aylık':'Tek seferlik') + (g.gun?' · Her ayın '+g.gun+'. günü':'') + '</div></div></div><div class="item-right"><div class="item-amount red">-' + fmt(g.tutar) + '</div><button class="delete-btn" onclick="deleteGG(\'' + g.id + '\')">✕</button></div></div>';
+  }).join('') : '<div class="empty-state" style="padding:20px"><div class="empty-text">Sabit gider eklenmedi</div></div>') +
+  '<div class="list-item" style="background:var(--red-light)"><div class="item-name" style="color:var(--red)">Toplam Gider</div><div class="item-amount red">-' + fmt(toplamGider) + '</div></div>' +
+  '<div class="list-item" style="background:var(--cream-dark)"><div class="item-name">Net Kalan</div><div class="item-amount ' + (toplamGelir-toplamGider>=0?'green':'red') + '">' + fmt(toplamGelir-toplamGider) + '</div></div></div>';
+}
+
+function saveGelirGider() {
+  var ad = document.getElementById('gg-ad').value.trim();
+  var tutar = parseFloat(document.getElementById('gg-tutar').value);
+  if (!ad || !tutar) { toast('Ad ve tutar giriniz'); return; }
+  var obj = {
+    id: uid(), ad: ad, tutar: tutar,
+    tur: document.getElementById('gg-tur').value,
+    gun: parseInt(document.getElementById('gg-gun').value)||0,
+    tekrar: document.getElementById('gg-tekrar').value
+  };
+  gelirGiderler.push(obj);
+  save(); closeModal('gelir-gider'); renderGelirGider(); aiLastResult=''; toast('Eklendi');
+}
+
+function deleteGG(id) {
+  gelirGiderler = gelirGiderler.filter(function(g){return g.id!==id;});
+  save(); renderGelirGider(); aiLastResult=''; toast('Silindi');
+}
+
+// ==================== TOAST ====================
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(function(){el.classList.remove('show');}, 2500);
+}
+
+// ==================== INIT ====================
+document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('h-tarih').value = new Date().toISOString().split('T')[0];
+  renderDashboard();
+
+  // Modal close on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(function(m){
+    m.addEventListener('click', function(e){
+      if (e.target===m) m.classList.remove('open');
+    });
+  });
+  updateBorcForm();
+
+  // Kart ödeme seçeneklerini dinamik yap
+  updateHarcamaKartOptions();
+});
+
+function updateHarcamaKartOptions() {
+  var sel = document.getElementById('h-odeme');
+  if (!sel) return;
+  var kartOpts = kartlar.map(function(k,i){
+    return '<option value="kart' + (i+1) + '">💳 ' + k.ad + '</option>';
+  }).join('');
+  sel.innerHTML = '<option value="nakit">💵 Nakit</option>' + kartOpts + '<option value="havale">🏦 Havale</option>';
+}
+</script>
+</body>
+</html>
